@@ -2,7 +2,7 @@
 
 ![Sagarmatha](cover.jpg)
 
-A realistic 3D climbing game for phone and desktop browsers. Climb Mount Everest by the South Col route, from Base Camp (5,364 m) to the summit (8,849 m). The mountain is built from real elevation data at 1/8 scale.
+A realistic 3D climbing game for phone and desktop browsers. Climb Mount Everest by the South Col route, from Base Camp (5,364 m) to the summit (8,849 m), then get back down to the South Col alive. The mountain is built from real elevation data at 1/8 scale.
 
 ## Challenges
 
@@ -13,6 +13,11 @@ A realistic 3D climbing game for phone and desktop browsers. Climb Mount Everest
 | Yeti | Freeze so it loses you, light a flare, or feed it tsampa |
 | Crevasses | Balance across the ladders, clipped to the rope |
 | Wind and cold | Brace in gusts, eat tsampa to warm up |
+| Getting down | Walk, do not push. If you slip, hold Brace straight away |
+| 2 pm turnaround | Head down by 2 pm, or descend in a storm |
+| Stranded climber | Give him oxygen and bring him home, or walk past |
+
+The ending depends on whether you summit, whether you save the stranded climber, and whether you made friends with the yeti.
 
 Two difficulty levels: **Guided climb** and **Alpine style**.
 

@@ -139,10 +139,10 @@ function nrmTex(A, n, w, ice) {
   const t = new THREE.DataTexture(d, n, n); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
 }
 export async function load(progress) {
-  let done = 0; const tick = p => p.then(v => (progress(++done / 8), v)); const G = new GLTFLoader(), A = 'assets/';
+  let done = 0; const tick = p => p.then(v => (progress(++done / 9), v)); const G = new GLTFLoader(), A = 'assets/';
   const model = async n => { const s = atob((await (await fetch(A + n + '.json')).json()).glb), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return G.parseAsync(b.buffer, ''); };
-  const [R, n, f, rk, sn, cl, ye, pr] = await Promise.all([tick(fetch(A + 'route.json').then(r => r.json())), tick(img(A + 'near.png')), tick(img(A + 'far.png')), tick(img(A + 'rock.jpg')), tick(img(A + 'snow.jpg')),
-    tick(model('climber')), tick(model('yeti')), tick(model('props'))]);
+  const [R, n, f, rk, sn, cl, ye, pr, cl2] = await Promise.all([tick(fetch(A + 'route.json').then(r => r.json())), tick(img(A + 'near.png')), tick(img(A + 'far.png')), tick(img(A + 'rock.jpg')), tick(img(A + 'snow.jpg')),
+    tick(model('climber')), tick(model('yeti')), tick(model('props')), tick(model('climber'))]);
   W.R = R; W.route = R.route; NW = R.W; NN = R.N; FW = R.FW; FN = R.FN;
   const dec = d => { const o = new Float32Array(d.length / 4); for (let i = 0; i < o.length; i++) o[i] = R.lo + (d[i * 4] * 256 + d[i * 4 + 1]) / 65535 * (R.hi - R.lo); return o; };
   const nd = pixels(n); near = dec(nd); far = dec(pixels(f));
@@ -150,7 +150,7 @@ export async function load(progress) {
   U.tNear.value = ft(near, NN); U.tFar.value = ft(far, FN); U.tNrm.value = nrmTex(near, NN, NW, nd); U.tNrmF.value = nrmTex(far, FN, FW);
   for (const [k, im] of [['tRock', rk], ['tSnow', sn]]) { const t = new THREE.Texture(im); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = MOBILE ? 2 : 8; t.flipY = false; t.needsUpdate = true; U[k].value = t; }
   glH = GL_H.replaceAll('__NW', NW.toFixed(1)).replaceAll('__FW', FW.toFixed(1)).replaceAll('__NN', NN.toFixed(1)).replaceAll('__FN', FN.toFixed(1));
-  shade.init(); W.climber = cl.scene; W.yeti = ye.scene; pr.scene.traverse(o => { if (o.isMesh) W.props[o.name] = o; });
+  shade.init(); W.climber = cl.scene; W.arjun = cl2.scene; W.yeti = ye.scene; pr.scene.traverse(o => { if (o.isMesh) W.props[o.name] = o; });
   build();
 }
 
@@ -226,10 +226,10 @@ function scatter(rnd) {
   for (let k = 0; k < 150 * K; k++) put(rocks, c1 + 20 + rnd() * (c4 - c1), (rnd() < .5 ? -1 : 1) * (9 + rnd() ** 1.5 * 50), .3 + rnd() ** 3 * 2.4, .25, (rnd() * 3) | 0);
   for (let k = 0; k < 150 * K; k++) put(rocks, c4 - 14 + rnd() * (n - c4 + 10), (rnd() < .5 ? -1 : 1) * (3 + rnd() ** 1.4 * 24), .2 + rnd() ** 2 * 1.0, .3, (rnd() * 3) | 0);
   // boulders big enough to hide behind when the slope lets go
-  W.shelterIdx.forEach(([i, side]) => { const p = at(i, side * (at(i).hw * .62)); const s = 1.75; const o = { x: p.x, z: p.z, y: H(p.x, p.z) + .35, s, sy: s * 1.15, ry: i, rx: 0, rz: .1 }; rocks[i % 2 ? 0 : 1].push(o); const sh = { x: p.x, z: p.z, r: 1.75, i }; W.shelters.push(sh); W.solids.push(sh); });
+  W.shelterIdx.forEach(([i, side, lat]) => { const p = at(i, lat || side * (at(i).hw * .62)); const s = 1.75; const o = { x: p.x, z: p.z, y: H(p.x, p.z) + .35, s, sy: s * 1.15, ry: i, rx: 0, rz: .1 }; rocks[i % 2 ? 0 : 1].push(o); const sh = { x: p.x, z: p.z, r: 1.75, i }; W.shelters.push(sh); W.solids.push(sh); });
   rocks.forEach((L, v) => inst(W.props['rock' + v].geometry, rockM, L)); ice.forEach((L, v) => inst(W.props['serac' + v].geometry, iceM, L));
 }
-W.shelterIdx = [[158, 1], [452, -1], [566, 1], [785, -1], [858, 1], [968, 1]];
+W.shelterIdx = [[158, 1], [452, -1], [566, 1], [785, -1], [858, 1], [968, 1], [1100, 1, 3.1]];
 // ---------- blowing snow around the camera
 function snowfall() {
   const n = MOBILE ? 1800 : 4200, a = new Float32Array(n * 3); for (let i = 0; i < a.length; i++) a[i] = Math.random();
@@ -243,9 +243,9 @@ function snowfall() {
 // ---------- fixed ropes, pickets, marker wands
 export const ropeLat = -1.5; W.ropeSpans = [[34, 346], [790, 1024], [1066, 1277]];
 function ropes() {
-  const pos = [], ix = []; const pick = [], wand = [], flagc = [];
-  for (const [a, b] of W.ropeSpans) { let prev = -1; for (let i = a; i <= b; i++) { const p = at(i, ropeLat), t = ((i - a) % 11) / 11, cv = W.R.crev.find(c => Math.abs(c.k - i) < 5), y = (cv ? cv.y + .05 : H(p.x, p.z)) + .62 - Math.sin(t * Math.PI) * .34, k = pos.length / 3; for (let q = 0; q < 4; q++) { const an = q * Math.PI / 2; pos.push(p.x - p.tz * Math.cos(an) * .016, y + Math.sin(an) * .016, p.z + p.tx * Math.cos(an) * .016); } if (prev >= 0) for (let q = 0; q < 4; q++) { const r = (q + 1) % 4; ix.push(prev + q, k + q, prev + r, prev + r, k + q, k + r); } prev = k; if ((i - a) % 11 === 0 && !cv) pick.push({ x: p.x, y: y - .28, z: p.z, s: 1, rz: .06 }); } }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); const m = new THREE.Mesh(g, patch(new THREE.MeshStandardMaterial({ color: 0xd8541a, roughness: .8 }), 'o')); m.frustumCulled = false; m.castShadow = true; W.scene.add(m);
+  const pick = [], wand = [], flagc = [], rm = patch(new THREE.MeshStandardMaterial({ color: 0xd8541a, roughness: .8 }), 'o');
+  for (const [a, b] of [[34, 346], [790, 1024], [1066, 1121], [1121, 1187], [1187, 1277]]) { const pos = [], ix = []; let prev = -1; for (let i = a; i <= b; i++) { const p = at(i, ropeLat), t = ((i - a) % 11) / 11, cv = W.R.crev.find(c => Math.abs(c.k - i) < 5), y = (cv ? cv.y + .05 : H(p.x, p.z)) + .62 - Math.sin(t * Math.PI) * .34, k = pos.length / 3; for (let q = 0; q < 4; q++) { const an = q * Math.PI / 2; pos.push(p.x - p.tz * Math.cos(an) * .016, y + Math.sin(an) * .016, p.z + p.tx * Math.cos(an) * .016); } if (prev >= 0) for (let q = 0; q < 4; q++) { const r = (q + 1) % 4; ix.push(prev + q, k + q, prev + r, prev + r, k + q, k + r); } prev = k; if ((i - a) % 11 === 0 && !cv) pick.push({ x: p.x, y: y - .28, z: p.z, s: 1, rz: .06 }); } 
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); const m = new THREE.Mesh(g, rm); m.frustumCulled = false; m.castShadow = true; W.scene.add(m); if (a === 1121) W.ropeMid = m; }
   inst(new THREE.CylinderGeometry(.018, .022, .85, 6), patch(new THREE.MeshStandardMaterial({ color: 0xb9c0c6, metalness: .8, roughness: .35 }), 'o'), pick);
   const n = W.route.length; for (let i = 20; i < n - 8; i += 19) for (const s of [1]) { const p = at(i, s * Math.min(at(i).hw * .8, 4.5)); if (W.R.crev.some(c => Math.abs(c.k - i) < 7)) continue; wand.push({ x: p.x, y: H(p.x, p.z) + .55, z: p.z, s: 1, rx: .05 }); flagc.push(p); }
   inst(new THREE.CylinderGeometry(.012, .014, 1.3, 5), patch(new THREE.MeshStandardMaterial({ color: 0x9c7a45, roughness: .9 }), 'o'), wand);
@@ -301,7 +301,12 @@ const K = [
   [0, 17, 96, 3.3, [1, .80, .58], [.075, .19, .46], [.50, .60, .74], .95, 0], [180, 25, 108, 3.7, [1, .88, .72], [.055, .165, .46], [.46, .60, .78], 1.0, 0], [363, 40, 130, 4.0, [1, .95, .87], [.040, .135, .43], [.44, .60, .80], 1.05, 0],
   [658, 57, 190, 4.0, [1, .97, .92], [.030, .11, .40], [.42, .58, .80], 1.05, 0], [912, 31, 250, 3.8, [1, .88, .70], [.028, .095, .35], [.46, .56, .72], .95, 0], [1015, 13, 268, 3.0, [1, .60, .32], [.030, .075, .25], [.62, .47, .42], .75, 0],
   [1036, 5, 275, 1.6, [1, .42, .18], [.028, .05, .16], [.55, .30, .24], .5, .15], [1043, 6, 276, 0, [1, .4, .2], [.010, .018, .06], [.10, .08, .11], .30, .7], [1044, 44, 150, 0, [.55, .68, 1], [.010, .018, .06], [.09, .08, .11], .30, .7], [1052, 44, 152, .5, [.55, .68, 1], [.0035, .008, .024], [.022, .034, .062], .42, 1],
-  [1165, 38, 175, .5, [.55, .68, 1], [.006, .013, .042], [.055, .055, .085], .42, .9], [1195, 33, 180, 0, [.55, .68, 1], [.014, .030, .095], [.30, .19, .17], .34, .55], [1196, 1.5, 68, 0, [1, .42, .18], [.014, .030, .095], [.30, .19, .17], .34, .55], [1235, 5, 70, 2.3, [1, .50, .24], [.030, .080, .25], [.66, .44, .33], .55, .12], [1280, 10, 74, 3.4, [1, .72, .46], [.030, .095, .33], [.60, .56, .60], .8, 0]];
+  [1165, 38, 175, .5, [.55, .68, 1], [.006, .013, .042], [.055, .055, .085], .42, .9], [1195, 33, 180, 0, [.55, .68, 1], [.014, .030, .095], [.30, .19, .17], .34, .55], [1196, 1.5, 68, 0, [1, .42, .18], [.014, .030, .095], [.30, .19, .17], .34, .55], [1235, 5, 70, 2.3, [1, .50, .24], [.030, .080, .25], [.66, .44, .33], .55, .12], [1280, 10, 74, 3.4, [1, .72, .46], [.030, .095, .33], [.60, .56, .60], .8, 0],
+  // the day after the summit: morning, noon, afternoon, sunset, night
+  [1300, 38, 100, 4.0, [1, .95, .86], [.026, .095, .36], [.42, .57, .78], 1.0, 0], [1320, 74, 180, 4.0, [1, .98, .94], [.022, .085, .34], [.40, .56, .78], 1.05, 0], [1350, 48, 255, 3.8, [1, .93, .80], [.026, .090, .34], [.44, .56, .74], 1.0, 0], [1380, 16, 277, 3.0, [1, .62, .34], [.030, .075, .25], [.62, .47, .42], .75, 0], [1395, 3, 284, 1.2, [1, .40, .18], [.024, .045, .15], [.50, .28, .24], .48, .2], [1400, 3, 285, 0, [1, .4, .2], [.010, .018, .06], [.10, .08, .11], .34, .7], [1401, 44, 150, 0, [.55, .68, 1], [.010, .018, .06], [.09, .08, .11], .34, .7], [1410, 44, 152, .5, [.55, .68, 1], [.0035, .008, .024], [.022, .034, .062], .42, 1]];
+// clock hours after leaving Camp 4 (22 = 10 pm, 38 = 2 pm) to a point in the light table
+const HR = [[22, 1053], [28, 1165], [28.9, 1195], [29, 1196], [30, 1235], [31.5, 1280], [33.5, 1300], [36, 1320], [39, 1350], [41.5, 1380], [42.5, 1395], [42.9, 1400], [43, 1401], [44, 1410]];
+export const lightAt = h => { let k = 0; while (k < HR.length - 2 && HR[k + 1][0] <= h) k++; return lerp(HR[k][1], HR[k + 1][1], clamp((h - HR[k][0]) / (HR[k + 1][0] - HR[k][0]))); };
 const cA = new THREE.Color(), cB = new THREE.Color(), dirV = new THREE.Vector3(); let shT = 0;
 export const sunDir = U.uSunD.value;
 export function setTime(i) { let k = 0; while (k < K.length - 2 && K[k + 1][0] <= i) k++; const a = K[k], b = K[k + 1], t = clamp((i - a[0]) / (b[0] - a[0])), L = j => lerp(a[j], b[j], t), C = (c, j) => c.setRGB(lerp(a[j][0], b[j][0], t), lerp(a[j][1], b[j][1], t), lerp(a[j][2], b[j][2], t));

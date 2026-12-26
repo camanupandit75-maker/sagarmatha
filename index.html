@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Sagarmatha: climb Everest</title>
-<meta name="description" content="A realistic 3D climbing game. Take the South Col route from Everest Base Camp to the summit through thin air, avalanches and a yeti.">
+<meta name="description" content="A realistic 3D climbing game. Take the South Col route from Everest Base Camp to the summit, then get back down alive.">
 <meta property="og:title" content="Sagarmatha: climb Everest">
 <meta property="og:image" content="cover.jpg">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -38,6 +38,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #fade{position:fixed;inset:0;background:#0b1622;display:grid;place-items:center;text-align:center;padding:12vw;font:600 clamp(24px,6vw,36px)/1.2 "Barlow Condensed",sans-serif;opacity:0;pointer-events:none;transition:opacity .9s}#fade.on{opacity:1}
 @media (hover:hover) and (pointer:fine){#joy{display:none}#say{left:14px;bottom:22px;width:min(400px,calc(100vw - 560px));transform:none}#say.on{transform:none}#use{bottom:180px}#btn{grid-template-columns:repeat(6,76px)}#eye{left:50%;top:14px;margin-left:-105px}}
 @media (max-height:520px){#say{bottom:14px;width:calc(100vw - 420px)}#use{bottom:104px}#prof{height:34px}#menu{top:12px;left:286px}#eye{left:50%;margin-left:-105px;top:14px}#tl .d{font-size:38px}#ox .d{font-size:34px}#ox{padding:4px 12px}.bar{height:19px;margin-top:4px}.bar b{line-height:19px}#warn{top:24%}}
+#air.late{color:var(--down);font-weight:600}
 </style>
 <div id="hud" hidden>
  <div id="tl"><div class="d"><span id="alt">5,364</span><small>m</small></div><div id="where">Base Camp</div><div id="air"></div><canvas id="prof" aria-label="Route profile"></canvas></div>
@@ -57,11 +58,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #title{background:linear-gradient(180deg,rgba(20,44,78,.35),transparent 30%,transparent 42%,rgba(8,20,36,.88) 88%)}#title h1{font-size:clamp(48px,15vw,128px);text-shadow:0 3px 24px rgba(8,20,40,.45)}#title p{max-width:520px;margin:6px 0 16px}#title .row{margin-bottom:10px}
 details{max-width:620px;margin-top:12px}summary{font-weight:600;padding:11px 0;cursor:pointer}dl{margin:0;display:grid;gap:9px}dt{font-weight:600}dd{margin:0}
 .dark{background:rgba(9,20,33,.84);justify-content:center}.dark h2{font-size:clamp(38px,10vw,64px)}.dark p{max-width:520px;margin:12px 0}.dark .row{margin-top:12px}
-#won{background:linear-gradient(180deg,transparent 25%,rgba(8,20,36,.85) 80%)}#won h2{font-size:clamp(44px,12vw,88px)}#won p{margin:8px 0 14px;max-width:560px}#st{display:flex;gap:26px;flex-wrap:wrap;margin-bottom:12px}#st b{display:block;font:700 34px/1 "Barlow Condensed",sans-serif}
+#top{background:linear-gradient(180deg,transparent 25%,rgba(8,20,36,.85) 80%)}#top h2{font-size:clamp(44px,12vw,88px)}#top p{margin:8px 0 14px;max-width:560px}#won{background:linear-gradient(180deg,transparent 25%,rgba(8,20,36,.85) 80%)}#won h2{font-size:clamp(44px,12vw,88px)}#won p{margin:8px 0 14px;max-width:560px}#st{display:flex;gap:26px;flex-wrap:wrap;margin-bottom:12px}#st b{display:block;font:700 34px/1 "Barlow Condensed",sans-serif}
 #load{align-items:flex-start;background:#35577f}#lbw{width:min(420px,100%);height:8px;border-radius:4px;background:rgba(255,255,255,.25);margin-top:14px;overflow:hidden}#lb{height:100%;width:3%;background:#fff}
 </style>
 <div class="panel" id="load"><h1 style="font-size:clamp(48px,15vw,128px)">Sagarmatha</h1><div id="lt">Loading the mountain from satellite elevation data</div><div id="lbw"><div id="lb"></div></div></div>
-<div class="panel" id="title" hidden><h1>Sagarmatha</h1><p>Climb Everest by the South Col route, 5,364 m to 8,849 m. The air thins, the snow slides, and something else lives up here.</p>
+<div class="panel" id="title" hidden><h1>Sagarmatha</h1><p>Climb Everest by the South Col route, 5,364 m to 8,849 m, then get back down alive. The air thins, the snow slides, and something else lives up here.</p>
  <div class="row"><button class="main" id="cont" hidden></button></div>
  <div class="row"><button class="main" id="go-easy">Guided climb<small>More oxygen, longer warnings</small></button><button id="go-tough">Alpine style<small>Thin supplies, twice the slides</small></button></div>
  <details><summary>How to survive</summary><dl>
@@ -69,10 +70,13 @@ details{max-width:620px;margin-top:12px}summary{font-weight:600;padding:11px 0;c
  <div><dt>Avalanche</dt><dd>Run to the downhill side of the marked boulder. If you cannot, clip to the rope and hold Brace.</dd></div>
  <div><dt>Yeti</dt><dd>It hunts by movement. Freeze to lose it, light a flare to drive it off, or feed it tsampa and see what happens.</dd></div>
  <div><dt>Cold, wind and crevasses</dt><dd>Eat tsampa to warm up. Brace in gusts. Balance on the ladders.</dd></div>
+ <div><dt>Getting down</dt><dd>Turn around by 2 pm, or a storm catches you. Walk down, do not push. If you slip, hold Brace. The climb ends back at the South Col.</dd></div>
  <div><dt>Keyboard</dt><dd>WASD or arrows move, drag to look, Shift push, Space brace, C clip, F flare, T tsampa, O oxygen, E action, P pause.</dd></div></dl></details></div>
 <div class="panel dark" id="paused" hidden><h2>Paused</h2><div class="row"><button class="main" id="resume">Keep climbing</button><button id="mute">Turn sound off</button><button id="quit">Leave the climb<small>Your last camp is saved</small></button></div></div>
 <div class="panel dark" id="over" hidden><h2>The mountain wins today</h2><p id="whyt"></p><p id="tip"></p><div class="row"><button class="main" id="again"></button><button id="home">Back to start</button></div></div>
-<div class="panel" id="won" hidden><h2>8,849 metres</h2><p>You are standing on top of the world. <span id="w-y"></span></p><div id="st"><div><b id="w-t"></b>climbing time</div><div><b id="w-l"></b>lowest blood oxygen</div><div><b id="w-f"></b>falls</div></div><p id="w-b"></p><div class="row"><button class="main" id="once">Climb again</button><button id="home2">Back to start</button></div></div>
+<div class="panel" id="top" hidden><h2>8,849 metres</h2><p id="top-t"></p><div class="row"><button class="main" id="godown">Start the descent</button></div></div>
+<div class="panel dark" id="turn" hidden><h2>It is 2 pm</h2><p id="t-w"></p><p>This is the turnaround time you agreed with Pasang.</p><div class="row"><button class="main" id="t-back">Turn back<small>Go down while you can see</small></button><button id="t-on">Keep climbing<small>Descend in the storm</small></button></div></div>
+<div class="panel" id="won" hidden><h2 id="w-h"></h2><p><span id="w-m"></span> <span id="w-y"></span></p><div id="st"><div><b id="w-t"></b>climbing time</div><div><b id="w-s"></b><span id="w-sl"></span></div><div><b id="w-l"></b>lowest blood oxygen</div><div><b id="w-f"></b>falls</div></div><p id="w-b"></p><div class="row"><button class="main" id="once">Climb again</button><button id="home2">Back to start</button></div></div>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/"}}</script>
 <script type="module" src="game.js"></script>
 </body></html>
