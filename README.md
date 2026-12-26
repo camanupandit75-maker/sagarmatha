@@ -8,14 +8,16 @@ A realistic 3D climbing game for phone and desktop browsers. Climb Mount Everest
 
 | Challenge | How to overcome it |
 | --- | --- |
-| Thin air | Stand still to recover, sleep at each camp, use bottled oxygen from Camp 3 |
-| Avalanche | Run to the downhill side of the marked boulder, or clip to the rope and brace |
+| Thin air | Stand still to recover, sleep at each camp, use bottled oxygen from Camp 3. Above 8,000 m you last only a minute or two without it |
+| Avalanche | Run to the downhill side of the marked boulder, or clip to the rope and brace. If buried, dig fast or light a flare |
 | Yeti | Freeze so it loses you, light a flare, or feed it tsampa |
 | Crevasses | Balance across the ladders, clipped to the rope |
 | Wind and cold | Brace in gusts, eat tsampa to warm up |
 | Getting down | Walk, do not push. If you slip, hold Brace straight away |
 | 2 pm turnaround | Head down by 2 pm, or descend in a storm |
 | Stranded climber | Give him oxygen and bring him home, or walk past |
+
+Flares also cut through a storm so you can see the flags, and call the stranded climber when he falls behind.
 
 The ending depends on whether you summit, whether you save the stranded climber, and whether you made friends with the yeti.
 
