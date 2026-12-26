@@ -72,7 +72,7 @@ function yetiStart(z) { const p = at(G.i + 26, 11), Y = G.yt = { z, x: p.x, z0: 
   else if (c) say('Look, by the tents. It followed you up. It is not hunting, it is just watching.', 7); else say('It climbed to the South Col after you. Freeze, light a flare, or give it food.', 7);
   setTimeout(() => S.roar(.5), 900); }
 function yetiStep(dt, moving) {
-  if (!G.yt) { if (!G.down) for (const z of YZ) if (G.i > z.a && G.i < z.b - 30 && !G.said['z' + z.id]) { G.said['z' + z.id] = 1; yetiStart(z); } return; }
+  if (!G.yt) { if (!G.down && !(G.short && sayT > 0)) for (const z of YZ) if (G.i > z.a && G.i < z.b - 30 && !G.said['z' + z.id]) { G.said['z' + z.id] = 1; yetiStart(z); } return; }
   const Y = G.yt, M = G.M; Y.t += dt; let tx = Y.x, tz = Y.pz, sp = 0; const dx = G.x - Y.x, dz = G.z - Y.pz, d = Math.hypot(dx, dz); Y.d = d;
   const still = !moving; if (Y.st === 'watch' || Y.st === 'circle') {
     Y.a = clamp(Y.a + dt * M.yeti * (still ? (G.braceK > .5 ? -.30 : -.20) : (input.push ? .26 : .085)) * (still ? 1 : 1.5 - d / 60)); if (Y.t > 3.5) Y.st = 'circle';
@@ -112,7 +112,7 @@ function context() {
   const n = G.camp + 1; if (!G.down && n < CAMPS.length && Math.abs(G.i - MK[CAMPS[n]]) < 11) return { t: 'Rest at ' + CAMPS[n], go() { rest(n); } }; return null;
 }
 function rest(n) { state = 'rest'; $('fade').className = 'on'; $('fade').textContent = NIGHTS[CAMPS[n]]; setTimeout(() => { G.camp = n; G.acc = n; G.warm = 100; G.str = 100; G.sat = 93 - n * 3; G.food = Math.max(G.food, 2); G.flares = Math.max(G.flares, 2); G.night = n >= 4; G.clock = 22; if (n === 3 && !G.bottles && !G.gas && G.taken.c3 !== 1) { } S.good(); save(); setTimeout(() => { $('fade').className = ''; state = 'play'; const t = { 'Camp 1': 'Next is the Western Cwm. One more crevasse, then a long flat valley. Watch the weather.', 'Camp 2': 'Now the Lhotse Face: steep blue ice. Clip to the orange rope and keep your pace slow.', 'Camp 3': 'Take the oxygen bottle by the tents before you leave.', 'Camp 4': 'Take the bottles. It is 10 pm. Be on your way down by 2 pm tomorrow, summit or not. When a gust comes, stop and brace.' }[CAMPS[n]]; say(t, 8); }, TEST ? 50 : 2300); }, TEST ? 50 : 1100); }
-function save() { store.set('save', { m: G.m, camp: G.camp, keep: { gas: G.gas, bottles: G.bottles, flares: G.flares, food: G.food, clock: G.clock, down: G.down, helped: G.helped, passed: G.passed, rescued: G.rescued, topH: G.topH, asked: G.asked, cap: G.cap, arj: { i: G.arj.i, st: G.arj.st }, trust: G.trust, taken: G.taken, time: G.time, low: G.low, falls: G.falls, said: G.said, slideDone: G.slideDone, yetiMet: G.yetiMet } }); }
+function save() { store.set('save', { m: G.m, camp: G.camp, keep: { gas: G.gas, bottles: G.bottles, flares: G.flares, food: G.food, clock: G.clock, down: G.down, helped: G.helped, passed: G.passed, rescued: G.rescued, topH: G.topH, asked: G.asked, cap: G.cap, short: G.short, arj: { i: G.arj.i, st: G.arj.st }, trust: G.trust, taken: G.taken, time: G.time, low: G.low, falls: G.falls, said: G.said, slideDone: G.slideDone, yetiMet: G.yetiMet } }); }
 
 // ---------- one tick
 function step(dt) {
@@ -216,7 +216,7 @@ function home() { state = 'home'; G.wt = 0; S.good(); $('hud').hidden = true; co
   set('w-m', top ? saved ? 'You stood on top of the world and brought Arjun down with you. Climbers will tell this story for years.' : met ? 'You stood on top of the world and got back alive. Arjun did not come down.' : 'You stood on top of the world and got back alive.' : saved ? 'You gave up the summit, and Arjun is drinking tea in your tent. It was a good trade.' : 'You turned back with the storm behind you. The summit will still be there next year, and so will you.');
   set('w-y', G.rescued ? 'Up on the ridge, the yeti that dug you out watches your lamp go dark.' : G.trust ? 'Up on the ridge, something large watches you reach the tents.' : '');
   const mm = Math.floor(G.time / 60), ss = String(Math.floor(G.time % 60)).padStart(2, '0'); set('w-t', `${mm}:${ss}`); set('w-l', Math.round(G.low) + '%'); set('w-f', G.falls); set('w-s', top ? clockT(G.topH) : `${Math.round(alt(W.route[Math.min(G.high, NR - 1)][2])).toLocaleString('en-US')} m`); set('w-sl', top ? 'summit time' : 'highest point');
-  if (top) { const key = 'round' + G.m, b = store.get(key); if (!b || G.time < b) store.set(key, G.time); set('w-b', !b || G.time < b ? 'New best round trip' : `Best round trip ${Math.floor(b / 60)}:${String(Math.floor(b % 60)).padStart(2, '0')}`); } else set('w-b', '');
+  if (top && !G.short) { const key = 'round' + G.m, b = store.get(key); if (!b || G.time < b) store.set(key, G.time); set('w-b', !b || G.time < b ? 'New best round trip' : `Best round trip ${Math.floor(b / 60)}:${String(Math.floor(b % 60)).padStart(2, '0')}`); } else set('w-b', '');
   store.set('save', null); setTimeout(() => { if (state === 'home') show('won'); }, TEST ? 0 : 4200); }
 function title() { state = 'title'; const s = store.get('save'); $('cont').hidden = !(s && s.camp > 0); if (s && s.camp > 0) set('cont', `Continue from ${fromWhere(s.camp, s.keep?.down)}`); show('title'); }
 
@@ -235,7 +235,7 @@ for (const k of ['push', 'brace']) { const b = $('b-' + k), d = e => { input[k] 
 for (const k of ['flare', 'food', 'o2', 'clip']) $('b-' + k).addEventListener('pointerdown', e => { e.preventDefault(); act(k); }); $('use').addEventListener('pointerdown', e => { e.preventDefault(); act('use'); });
 addEventListener('contextmenu', e => { if (e.target.closest('#hud,#c')) e.preventDefault(); }); addEventListener('resize', size);
 $('menu').onclick = pause; $('resume').onclick = pause; $('godown').onclick = () => goDown(false); $('t-back').onclick = () => goDown(true); $('t-on').onclick = () => { state = 'play'; show(); say('Then be quick. When the storm comes, follow the flags.', 6); }; $('quit').onclick = title; $('home').onclick = title; $('home2').onclick = title;
-$('go-easy').onclick = () => begin('easy', 0); $('go-tough').onclick = () => begin('tough', 0); $('cont').onclick = () => { const s = store.get('save'); begin(s.m, s.camp, s.keep); }; $('again').onclick = () => { const s = store.get('save'); begin(G.m, G.camp, s ? { ...s.keep } : {}); }; $('once').onclick = () => begin(G.m, 0);
+$('go-easy').onclick = () => begin('easy', 0); $('go-tough').onclick = () => begin('tough', 0); $('go-c4').onclick = () => { begin('easy', 4, { gas: 60, bottles: 1, trust: 1, short: true, said: { z1: 1 } }); save(); say('South Col, 10 pm. Take the two bottles by the tents, then follow the flags up. Be on your way down by 2 pm. The yeti you fed is about, and it means no harm.', 10); }; $('cont').onclick = () => { const s = store.get('save'); begin(s.m, s.camp, s.keep); }; $('again').onclick = () => { const s = store.get('save'); begin(G.m, G.camp, s ? { ...s.keep } : {}); }; $('once').onclick = () => begin(G.m, 0);
 $('mute').onclick = () => { S.mute(!S.muted); set('mute', S.muted ? 'Turn sound on' : 'Turn sound off'); };
 
 // ---------- boot

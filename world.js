@@ -111,7 +111,7 @@ function terrainShader(s) {
     float nearF=exp(-dist*.02);
     float bare=smoothstep(.80,.60,wn.y+(r2.b-.5)*.55+(r3.b-.5)*.45+(r1.b-.5)*.25*nearF)*(1.-gIce*.9);
     bare*=.55+.45*smoothstep(4900.,5500.,alt);bare=max(bare,smoothstep(5450.,5290.,alt+(r2.b-.5)*160.)*.9*(1.-gIce));gRock=bare;
-    float strat=.5+.5*sin(vWP.y*1.15+p.x*.035+r2.b*3.);
+    float ly=vWP.y+p.x*.10-p.y*.05+(r2.b-.5)*5.;float strat=clamp(.5+(texture2D(tRock,vec2((p.x+p.y)*.0011,ly*.0125)).b-.5)*1.5+(texture2D(tRock,vec2((p.x-p.y)*.0023+.4,ly*.041)).b-.5)*.9,0.,1.);
     vec3 rock=mix(vec3(.105,.092,.084),vec3(.235,.205,.18),r1.b*.55+r2.b*.45)*(.62+.6*strat*r3.b*1.4);
     float yb=smoothstep(7560.,7640.,alt+p.x*.3-90.+(r2.b-.5)*90.)*smoothstep(7900.,7820.,alt+p.x*.3-90.);rock=mix(rock,rock*vec3(1.9,1.45,.92),yb*.75);
     vec3 snow=mix(vec3(.74,.80,.88),vec3(.90,.925,.955),s2.b*.6+s1.b*.4);
