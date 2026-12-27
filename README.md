@@ -1,4 +1,4 @@
-# Sagarmatha: climb Everest
+# Sagarmatha (Everest)
 
 ![Sagarmatha](cover.jpg)
 
