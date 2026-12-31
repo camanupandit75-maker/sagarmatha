@@ -2,7 +2,7 @@
 
 ![Sagarmatha](cover.jpg)
 
-A realistic 3D climbing game for phone and desktop browsers. Climb Mount Everest by the South Col route, from Base Camp (5,364 m) to the summit (8,849 m), then get back down to the South Col alive. The mountain is built from real elevation data at 1/8 scale.
+A realistic 3D climbing game for phone and desktop browsers. Climb Mount Everest by the South Col route, from Base Camp (5,364 m) to the summit (8,849 m), then get back down to the South Col alive. The mountain is built from real elevation data at 1/8 scale, and lit by an HDR sky that changes from morning to night.
 
 ## Challenges
 
